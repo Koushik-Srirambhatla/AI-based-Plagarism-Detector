@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plagiarism Report - AI Checker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            --hover-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 2rem;
+        }
+
+        .report-header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--primary-gradient);
+        }
+
+        .filename-badge {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .plagiarism-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .plagiarism-label {
+            font-size: 1.5rem;
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .status-indicator {
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .status-clean {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .status-detected {
+            background: var(--warning-gradient);
+            color: white;
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .results-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--warning-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            margin-right: 1rem;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .result-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #cbd5e0;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--warning-gradient);
+        }
+
+        .sentence-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #e2e8f0;
+        }
+
+        .result-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-right: 0.5rem;
+            min-width: 120px;
+        }
+
+        .meta-value {
+            color: #2d3748;
+        }
+
+        .similarity-score {
+            background: var(--warning-gradient);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .source-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .source-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .source-link i {
+            margin-left: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .snippet-container {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .snippet-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .snippet-text {
+            font-style: italic;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .no-plagiarism {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .no-plagiarism-icon {
+            font-size: 4rem;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+        }
+
+        .no-plagiarism-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .no-plagiarism-text {
+            font-size: 1.1rem;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .btn-modern {
+            padding: 0.75rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary-modern {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .report-header, .results-container, .action-buttons {
+                padding: 1.5rem;
+            }
+            
+            .plagiarism-score {
+                font-size: 3rem;
+            }
+            
+            .result-meta {
+                grid-template-columns: 1fr;
+            }
+            
+            .meta-label {
+                min-width: auto;
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Report Header -->
+        <div class="report-header">
+            <div class="filename-badge">
+                <i class="fas fa-file-alt me-2"></i>
+                {{ filename }}
+            </div>
+            
+            <div class="plagiarism-score animate-pulse">{{ plagiarism_percent }}%</div>
+            <div class="plagiarism-label">Plagiarism Detected</div>
+            
+            {% if results %}
+                <span class="status-indicator status-detected">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Plagiarism Found
+                </span>
+            {% else %}
+                <span class="status-indicator status-clean">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Content Clean
+                </span>
+            {% endif %}
+        </div>
+
+        {% if results %}
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #f5576c;">{{ results|length }}</div>
+                    <div class="stat-label">Matches Found</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #667eea;">{{ plagiarism_percent }}%</div>
+                    <div class="stat-label">Similarity Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #4facfe;">
+                        {{ results|selectattr('3')|list|length }}
+                    </div>
+                    <div class="stat-label">Sources Cited</div>
+                </div>
+            </div>
+
+            <!-- Results Container -->
+            <div class="results-container">
+                <div class="results-header">
+                    <div class="results-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="results-title">Detailed Analysis Results</h3>
+                </div>
+
+                {% for sentence, score, source, snippet in results %}
+                <div class="result-item">
+                    <div class="sentence-text">
+                        <i class="fas fa-quote-left text-muted me-2"></i>
+                        {{ sentence }}
+                        <i class="fas fa-quote-right text-muted ms-2"></i>
+                    </div>
+                    
+                    <div class="result-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="fas fa-chart-line me-1"></i>
+                                Similarity:
+                            </span>
+                            <span class="similarity-score">{{ '%.2f' | format(score) }}%</span>
+                        </div>
+                        
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="fas fa-link me-1"></i>
+                                Source:
+                            </span>
+                            <span class="meta-value">
+                                {% if source.startswith('http') %}
+                                    <a href="{{ source }}" target="_blank" class="source-link">
+                                        Online Source
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">{{ source }}</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if snippet %}
+                    <div class="snippet-container">
+                        <div class="snippet-label">
+                            <i class="fas fa-eye me-1"></i>
+                            Source Preview
+                        </div>
+                        <div class="snippet-text">{{ snippet }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- No Plagiarism Found -->
+            <div class="results-container">
+                <div class="no-plagiarism">
+                    <div class="no-plagiarism-icon">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <h3 class="no-plagiarism-title">Content is Original!</h3>
+                    <p class="no-plagiarism-text">
+                        Great news! Our comprehensive analysis found no significant plagiarism in your content. 
+                        Your document appears to be original and unique.
+                    </p>
+                    
+                    <div class="mt-4">
+                        <div class="stat-card d-inline-block">
+                            <div class="stat-number" style="color: #4facfe;">0%</div>
+                            <div class="stat-label">Plagiarism Detected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="/" class="btn btn-modern btn-primary-modern">
+                <i class="fas fa-arrow-left me-2"></i>
+                Check Another Document
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add smooth scroll behavior
+        document.documentElement.style.scrollBehavior = 'smooth';
+        
+        // Animate statistics on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            
+            statNumbers.forEach(stat => {
+                const finalValue = parseInt(stat.textContent);
+                if (!isNaN(finalValue)) {
+                    let currentValue = 0;
+                    const increment = finalValue / 50;
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= finalValue) {
+                            stat.textContent = finalValue + (stat.textContent.includes('%') ? '%' : '');
+                            clearInterval(timer);
+                        } else {
+                            stat.textContent = Math.floor(currentValue) + (stat.textContent.includes('%') ? '%' : '');
+                        }
+                    }, 20);
+                }
+            });
+        });
+
+        // Add hover effects to result items
+        const resultItems = document.querySelectorAll('.result-item');
+        resultItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-2px) scale(1)';
+            });
+        });
+
+        // Copy sentence text functionality
+        const sentences = document.querySelectorAll('.sentence-text');
+        sentences.forEach(sentence => {
+            sentence.addEventListener('click', function() {
+                const text = this.textContent.replace(/[""]/g, '').trim();
+                navigator.clipboard.writeText(text).then(() => {
+                    // Show temporary feedback
+                    const originalBg = this.style.backgroundColor;
+                    this.style.backgroundColor = '#e6fffa';
+                    this.style.borderLeftColor = '#4facfe';
+                    
+                    setTimeout(() => {
+                        this.style.backgroundColor = originalBg;
+                        this.style.borderLeftColor = '#e2e8f0';
+                    }, 1000);
+                });
+            });
+            
+            // Add cursor pointer to indicate clickability
+            sentence.style.cursor = 'pointer';
+            sentence.title = 'Click to copy text';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Plagiarism Checker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            --hover-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .main-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .section-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .text-icon {
+            background: var(--success-gradient);
+        }
+
+        .file-icon {
+            background: var(--secondary-gradient);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .custom-textarea {
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .custom-textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .custom-file-input {
+            border: 2px dashed #cbd5e0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .custom-file-input:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .custom-file-input input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-text {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .file-upload-icon {
+            font-size: 2.5rem;
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+        }
+
+        .btn-modern {
+            padding: 0.75rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-success-modern {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .btn-success-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary-modern {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(240, 147, 251, 0.3);
+        }
+
+        .divider {
+            margin: 3rem 0;
+            position: relative;
+            text-align: center;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        }
+
+        .divider-text {
+            background: white;
+            padding: 0 2rem;
+            color: #718096;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 1.5rem;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li i {
+            color: #48bb78;
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            .main-card {
+                padding: 1.5rem;
+            }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="hero-title animate-float">
+                    <i class="fas fa-shield-alt me-3"></i>
+                    AI Plagiarism Checker
+                </h1>
+                <p class="hero-subtitle">
+                    Advanced AI-powered plagiarism detection for accurate and reliable results
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Text Input Section -->
+                <div class="main-card">
+                    <div class="section-icon text-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3 class="section-title">Check Text for Plagiarism</h3>
+                    <p class="text-muted mb-4">Paste your content below and let our AI analyze it for potential plagiarism across millions of sources.</p>
+                    
+                    <form method="POST" action="/upload_text">
+                        <div class="mb-4">
+                            <textarea 
+                                name="userText" 
+                                class="form-control custom-textarea" 
+                                placeholder="Type or paste your text here for plagiarism analysis..." 
+                                required
+                                maxlength="10000"
+                            ></textarea>
+                            <div class="form-text mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Maximum 10,000 characters
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-modern btn-success-modern">
+                                <i class="fas fa-search me-2"></i>
+                                Analyze Text
+                            </button>
+                        </div>
+                    </form>
+
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Real-time plagiarism detection</li>
+                        <li><i class="fas fa-check"></i> Comprehensive source matching</li>
+                        <li><i class="fas fa-check"></i> Detailed similarity reports</li>
+                    </ul>
+                </div>
+
+                <div class="divider">
+                    <span class="divider-text">Or</span>
+                </div>
+
+                <!-- File Upload Section -->
+                <div class="main-card">
+                    <div class="section-icon file-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3 class="section-title">Upload Document</h3>
+                    <p class="text-muted mb-4">Upload your document files for comprehensive plagiarism analysis. Supports multiple formats.</p>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <div class="custom-file-input">
+                                <input type="file" name="file" required accept=".txt,.doc,.docx,.pdf">
+                                <div class="file-upload-content">
+                                    <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                                    <div class="file-upload-text">
+                                        <strong>Click to browse</strong> or drag and drop your file here
+                                        <br>
+                                        <small class="text-muted">Supports: TXT, DOC, DOCX, PDF</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-modern btn-primary-modern">
+                                <i class="fas fa-file-upload me-2"></i>
+                                Upload & Check
+                            </button>
+                        </div>
+                    </form>
+
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Multiple file format support</li>
+                        <li><i class="fas fa-check"></i> Secure file processing</li>
+                        <li><i class="fas fa-check"></i> Fast document analysis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // File input enhancement
+        document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            const fileUploadText = document.querySelector('.file-upload-text');
+            if (fileName) {
+                fileUploadText.innerHTML = `
+                    <strong>Selected:</strong> ${fileName}
+                    <br>
+                    <small class="text-success">Ready to upload</small>
+                `;
+            }
+        });
+
+        // Character counter for textarea
+        const textarea = document.querySelector('textarea[name="userText"]');
+        const maxLength = 10000;
+        
+        // Create character counter element
+        const counterDiv = document.createElement('div');
+        counterDiv.className = 'text-end text-muted mt-2';
+        counterDiv.style.fontSize = '0.85rem';
+        textarea.parentNode.appendChild(counterDiv);
+        
+        function updateCounter() {
+            const remaining = maxLength - textarea.value.length;
+            counterDiv.textContent = `${textarea.value.length}/${maxLength} characters`;
+            
+            if (remaining < 100) {
+                counterDiv.className = 'text-end text-warning mt-2';
+            } else {
+                counterDiv.className = 'text-end text-muted mt-2';
+            }
+        }
+        
+        textarea.addEventListener('input', updateCounter);
+        updateCounter(); // Initialize counter
+    </script>
+</body>
+</html>
